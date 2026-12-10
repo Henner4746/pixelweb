@@ -1,27 +1,30 @@
 <!doctype html><meta charset="utf-8">
 <style>
-  html, body { margin: 0; background: #0d1117; color: #e6edf3; font: 600 13px/1.2 "Segoe UI", system-ui, sans-serif; }
-  .g { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; padding: 12px; }
-  .k { position: relative; height: 196px; border: 1px solid #232a34; border-radius: 10px; overflow: hidden; background: #0a0e14; }
-  canvas { position: absolute; inset: 0; width: 100%; height: 100%; color: #e6edf3; }
-  .l { position: absolute; left: 12px; bottom: 9px; color: #7d8590; font-weight: 500; font-size: 12.5px; }
-  .l b { color: #e6edf3; font-weight: 700; margin-right: 4px; }
+  :root { --grund: #0d1117; --karte: #0a0e14; --rand: #232a34; --tinte: #e6edf3; --leise: #7d8590; }
+  .hell { --grund: #ffffff; --karte: #f6f8fa; --rand: #d1d9e0; --tinte: #1f2328; --leise: #59636e; }
+  html, body { margin: 0; background: var(--grund); color: var(--tinte); font: 500 13px/1.2 "Segoe UI", system-ui, sans-serif; }
+  .k { border: 1px solid var(--rand); border-radius: 10px; overflow: hidden; background: var(--karte); }
+  .f { position: relative; height: var(--h); }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--tinte); }
+  .l { padding: 9px 12px 10px; color: var(--leise); font-size: 12.5px; border-top: 1px solid var(--rand); }
+  .l b { color: var(--tinte); font-weight: 700; margin-right: 4px; }
+  .g { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; padding: 12px; --h: 150px; }
 </style>
 <div class="g" id="g"></div>
 <script src="../scripts/pixelweb.js"></script>
 <script src="kacheln.js"></script>
 <script>
   const g = document.getElementById('g');
-  const z = { einflug: 2200, halten: 800, wechselDauer: 1500 };
+  const z = { einflug: 2200, halten: 900, wechselDauer: 1600 };
   const K = [
     ['pixel', 'Quadrate aus der Tiefe', { stil: 'pixel', szenen: [{ text: 'PIXEL' }, { form: 'kugel' }] }],
     ['staub', 'Punkte im Strom', { stil: 'staub', szenen: [{ text: 'STAUB' }, { form: 'welle' }] }],
-    ['galaxie', 'Sog mit Nachleuchten', { stil: 'galaxie', szenen: [{ text: 'GALAXIE' }, { form: 'spirale' }] }],
+    ['galaxie', 'Sog mit Nachleuchten', { stil: 'galaxie', zelle: 3, szenen: [{ text: 'GALAXIE' }, { form: 'spirale' }] }],
     ['terminal', 'ASCII, Zeile für Zeile', { stil: 'terminal', zelle: 7, szenen: [{ text: 'TERM' }, { form: 'kugel' }] }],
-    ['halbton', 'Druckraster in Bildfarben', { stil: 'halbton', farbe: 'bild', zelle: 5, szenen: [{ text: 'HALBTON' }, { bild: '../beispiel-seite/berge.jpg', kontrast: 1.6 }] }],
+    ['halbton', 'Druckraster in Bildfarben', { stil: 'halbton', farbe: 'bild', zelle: 5, szenen: [{ text: 'HALBTON' }, { bild: '../beispiel-seite/berge.jpg', kontrast: 1.7 }] }],
     ['regen', 'Lichtstriche fallen', { stil: 'regen', szenen: [{ text: 'REGEN' }, { form: 'raster' }] }],
     ['funken', 'Explosion mit Spuren', { stil: 'funken', szenen: [{ text: 'FUNKEN' }, { form: 'ring' }] }],
-    ['druck', 'sachlich gedruckt', { stil: 'druck', szenen: [{ text: 'DRUCK' }, { form: 'raster' }] }],
+    ['druck', 'sachlich gedruckt', { stil: 'druck', szenen: [{ text: 'DRUCK' }, { form: 'helix' }] }],
   ];
-  K.forEach(([t, x, o], i) => { kachel(g, t, x, Object.assign({}, z, o), i * 120, 2200 + 800 + 1500 + 900); });
+  K.forEach(([t, x, o], i) => kachel(g, t, x, Object.assign({}, z, o), i * 120, 2200 + 900 + 1600 + 1000));
 </script>

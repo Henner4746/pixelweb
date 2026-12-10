@@ -1,1 +1,14 @@
-{"seite": "werkstatt/stile.html", "basis": "..", "breite": 1200, "hoehe": 428, "ausgabe": [1200, 428], "fps": 12, "dauer": 7.4}
+{
+ "seite": "werkstatt/stile.html",
+ "basis": "..",
+ "breite": 980,
+ "hoehe": 410,
+ "ausgabe": [
+  980,
+  410
+ ],
+ "fps": 12,
+ "dauer": 7.6,
+ "hell": true,
+ "qualitaet": 78
+}

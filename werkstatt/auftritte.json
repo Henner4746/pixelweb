@@ -1,1 +1,14 @@
-{"seite": "werkstatt/auftritte.html", "basis": "..", "breite": 1200, "hoehe": 492, "ausgabe": [1200, 492], "fps": 12, "dauer": 5.6}
+{
+ "seite": "werkstatt/auftritte.html",
+ "basis": "..",
+ "breite": 980,
+ "hoehe": 471,
+ "ausgabe": [
+  980,
+  471
+ ],
+ "fps": 12,
+ "dauer": 5.6,
+ "hell": true,
+ "qualitaet": 78
+}

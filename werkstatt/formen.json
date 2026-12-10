@@ -1,0 +1,14 @@
+{
+ "seite": "werkstatt/formen.html",
+ "basis": "..",
+ "breite": 980,
+ "hoehe": 450,
+ "ausgabe": [
+  980,
+  450
+ ],
+ "fps": 12,
+ "dauer": 7.0,
+ "hell": true,
+ "qualitaet": 78
+}

@@ -36,6 +36,7 @@ Dann prüfen: Würde ein ähnlicher Auftrag dasselbe ergeben? Lies dazu `referen
 
 Bei Henrik ist das standardmäßig der **Pixel-Schwarm**: Teilchen fliegen ein und bauen die Seite. Es ist keine Deko auf einer flachen Seite, sondern ein Faden durch alle Abschnitte. Technik, Stile und Seitenrezepte stehen in `references/pixel-schwarm.md`.
 
+- **Engine 2 rechnet auf der Grafikkarte:** echte 3D-Formen, die sich drehen, Text und Fotos mit Tiefe, Leuchten, Tiefenunschärfe, bis 250 000 Teilchen, Canvas 2D als Rückfall. Für den „teuren“ Eindruck: ein Leucht-Stil (`staub`, `galaxie`) auf der Bühne, 3D-Formen zwischen den Text-Szenen.
 - **Grundstil wählen, der zum Projekt passt** (Tabelle „Seitenrezepte“): pixel, staub, galaxie, terminal, halbton, regen, funken oder druck. Nicht jedes Projekt bekommt den Heimnetz-Look. Ein Grundstil pro Seite, Abwechslung über Auftritt und Wechsel pro Abschnitt, höchstens ein Akzent-Stil.
 - **Bühne** (`data-pixel-buehne` plus `data-pixel-szene` pro Abschnitt): Eine Teilchenwolke begleitet die ganze Seite und formt sich beim Scrollen neu, zum Beispiel Name, dann Gerät, dann Netz, dann Zahl.
 - **Elemente** (`data-pixel`): Überschriften und Bilder setzen sich beim Hineinscrollen zusammen und werden dann echte Schrift bzw. echtes Bild. Nicht jede Überschrift, sondern die, die eine neue Aussage beginnt.

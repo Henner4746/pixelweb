@@ -1,23 +1,26 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: light)" srcset="docs/bilder/held-hell.webp">
-    <img src="docs/bilder/held-dunkel.webp" width="100%" alt="Tausende Pixel fliegen aus der Tiefe ein und formen das Wort PIXELWEB. Ein Mauszeiger zieht eine Schneise hindurch, dann wirbeln sie zu einer Kugel und explodieren in die Worte BAUT GANZE SEITEN.">
+    <img src="docs/bilder/held-dunkel.webp" width="100%" alt="Eine leuchtende Galaxie aus Zehntausenden Teilchen wirbelt herein und formt das Wort PIXELWEB, das sich in einer Tiefenwelle wiegt. Ein Mauszeiger zieht eine Schneise hindurch, ein Klick schickt eine Druckwelle. Dann explodiert alles zu einer drehenden Kugel, strömt zu einem Mini-PC als Teilchen-Relief und wird zu BAUT GANZE SEITEN, bis der Wind es wegträgt.">
   </picture>
 </p>
 
 <p align="center">
   <b>Webseiten, die sich aus Tausenden Pixeln zusammensetzen.</b><br>
-  Ein Skill für Claude Code: Gestaltungsregeln gegen den KI-Einheitslook und eine Engine, die Überschriften, Bilder,<br>
-  Hintergründe und Seitenwechsel aus Tausenden Pixeln zusammensetzt.
+  Ein Skill für Claude Code: Gestaltungsregeln gegen den KI-Einheitslook und eine WebGL-Engine, die Überschriften, Bilder,<br>
+  3D-Formen, Hintergründe und Seitenwechsel aus bis zu 250.000 leuchtenden Teilchen zusammensetzt.
 </p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/Claude_Code-Skill-555?style=flat-square&labelColor=1f2328" alt="Claude Code Skill">
-  <img src="https://img.shields.io/badge/Engine-40_KB-555?style=flat-square&labelColor=1f2328" alt="Engine 40 KB">
+  <img src="https://img.shields.io/badge/WebGL2-Grafikkarte-555?style=flat-square&labelColor=1f2328" alt="WebGL2 auf der Grafikkarte">
+  <img src="https://img.shields.io/badge/Teilchen-bis_250.000-555?style=flat-square&labelColor=1f2328" alt="bis 250.000 Teilchen">
   <img src="https://img.shields.io/badge/Abh%C3%A4ngigkeiten-keine-555?style=flat-square&labelColor=1f2328" alt="keine Abhängigkeiten">
   <img src="https://img.shields.io/badge/Stile-8-555?style=flat-square&labelColor=1f2328" alt="8 Stile">
   <img src="https://img.shields.io/badge/Auftritte-9-555?style=flat-square&labelColor=1f2328" alt="9 Auftritte">
 </p>
+
+<p align="center"><a href="https://henrik.click/pixelweb/"><b>Live ansehen: henrik.click/pixelweb</b></a><br><sub>Mit Maus, Klick und Scroll. Dort atmet und dreht sich alles in Echtzeit.</sub></p>
 
 <br>
 
@@ -25,19 +28,40 @@ Alle bewegten Bilder auf dieser Seite sind keine Videos und keine Nachbauten. Si
 
 ## Acht Stile
 
-<p align="center"><img src="docs/bilder/stile-dunkel.webp" width="100%" alt="Acht Kacheln gleichzeitig: pixel, staub, galaxie, terminal, halbton, regen, funken und druck. Jede formt ihren Namen und verwandelt sich dann in eine Kugel, Welle, Spirale, ein Foto, ein Raster oder einen Ring."></p>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: light)" srcset="docs/bilder/stile-hell.webp">
+    <img src="docs/bilder/stile-dunkel.webp" width="100%" alt="Acht Kacheln gleichzeitig: pixel, staub, galaxie, terminal, halbton, regen, funken und druck. Jede formt ihren Namen und verwandelt sich dann in eine 3D-Form oder ein Foto.">
+  </picture>
+</p>
 
 Jeder Stil ist eine Grundmischung aus Darstellung (Quadrat, Punkt, ASCII-Zeichen, Lichtstrich), Auftritt, Abgang, Wechsel und Nachleuchten. Eine Seite bekommt einen Grundstil, damit sie wiedererkennbar bleibt. Abwechslung entsteht pro Abschnitt über Auftritt und Wechsel. Welcher Stil zu welchem Projekt passt, steht im Skill unter [Seitenrezepte](references/pixel-schwarm.md#gegen-den-einheitslook-seitenrezepte).
 
 ## Neun Auftritte
 
-<p align="center"><img src="docs/bilder/auftritte-dunkel.webp" width="100%" alt="Neun Kacheln, jede mit einer anderen Art einzufliegen: aus der Tiefe, als Regen von oben, aufsteigend von unten, von links, im Wirbel, durch ein Strömungsfeld, als Explosion aus der Mitte, flackernd an Ort und Stelle und Zeile für Zeile gedruckt."></p>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: light)" srcset="docs/bilder/auftritte-hell.webp">
+    <img src="docs/bilder/auftritte-dunkel.webp" width="100%" alt="Neun Kacheln, jede mit einer anderen Art einzufliegen: aus der Tiefe, als Regen von oben, aufsteigend von unten, von links, im Wirbel, durch ein Strömungsfeld, als Explosion aus der Mitte, flackernd an Ort und Stelle und Zeile für Zeile gedruckt.">
+  </picture>
+</p>
 
 Jede Bewegung wird pro Teilchen aus Ziel, Zufallswert und Fortschritt berechnet, nicht simuliert. Deshalb lässt sich alles an die Zeit, an den Scroll oder rückwärts als Abgang hängen. Die Strömung läuft durch ein Curl-Rauschfeld: Darin verklumpen die Teilchen nicht, sie fließen.
 
+## Echtes 3D
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: light)" srcset="docs/bilder/formen-hell.webp">
+    <img src="docs/bilder/formen-dunkel.webp" width="100%" alt="Acht Kacheln mit leuchtenden 3D-Formen, die sich drehen: Kugel, Torus, Galaxienscheibe, gewellte Fläche, Würfelgitter, Torusknoten, Doppelhelix und ein Foto als Teilchen-Relief.">
+  </picture>
+</p>
+
+Jede Szene liegt im Raum. Formen sind echte 3D-Punktwolken und drehen sich, Text und Fotos wiegen sich in einer Tiefenwelle, helle Bildstellen treten als Relief nach vorn. Was vorn ist, wird größer und heller, was hinten liegt, kleiner, dunkler und unscharf. Im Ruhezustand atmen die Teilchen leicht, und die Szene neigt sich zur Maus. Auf der Grafikkarte rechnet ein Shader jede Bewegung pro Teilchen, danach kommen Leuchten in zwei Stufen und Spuren, die sauber ausklingen. Ohne WebGL2 übernimmt Canvas 2D mit derselben Rechnung.
+
 ## Eine ganze Seite
 
-<p align="center"><img src="docs/bilder/seite-dunkel.webp" width="100%" alt="Durchscrollen der Beispielseite: Der Kopf fliegt ein, beim Scrollen wirbelt die Bühne zur Kugel, strömt zu einem Berg-Foto und explodiert zu einer Welle. Danach setzt sich eine Überschrift im Wirbel zusammen und ein Foto baut sich aus farbigen Halbton-Punkten auf."></p>
+<p align="center"><img src="docs/bilder/seite-dunkel.webp" width="100%" alt="Durchscrollen der Beispielseite: Der Kopf fliegt ein, beim Scrollen wirbelt die Bühne zu einem drehenden Torusknoten, der sich zur Maus neigt, strömt zu einem Berg-Foto als Relief und explodiert zu einer Doppelhelix. Danach setzt sich eine Überschrift im Wirbel zusammen und ein Foto baut sich aus farbigen Halbton-Punkten auf."></p>
 
 Eine Seite braucht kein eigenes Skript, nur Attribute:
 
@@ -45,7 +69,7 @@ Eine Seite braucht kein eigenes Skript, nur Attribute:
 <!-- Bühne: liegt fest hinter der Seite und morpht beim Scrollen -->
 <canvas data-pixel-buehne></canvas>
 <section data-pixel-szene="text:NAME|was es tut">…</section>
-<section data-pixel-szene="form:kugel" data-pixel-wechsel="wirbel">…</section>
+<section data-pixel-szene="form:knoten" data-pixel-wechsel="wirbel">…</section>
 <section data-pixel-szene="bild:screenshot.png" data-pixel-wechsel="strom">…</section>
 
 <!-- Pixel fliegen in genau dieser Schrift ein, dann wird es echte Schrift -->
@@ -70,7 +94,7 @@ Eine Seite braucht kein eigenes Skript, nur Attribute:
 | **Seitenwechsel** | Interne Links decken den Bildschirm diagonal mit Pixelzellen ab, die neue Seite löst sie wieder auf. |
 | **Ruhe** | Wer in den Systemeinstellungen weniger Bewegung wählt, sieht sofort fertige Bilder. Flächen außerhalb des Bildes und versteckte Tabs pausieren. |
 
-Die komplette Beispielseite liegt in [`beispiel-seite/`](beispiel-seite/index.html). Starten mit `python -m http.server` im Repo-Ordner, dann `http://localhost:8000/beispiel-seite/` öffnen.
+Die komplette Beispielseite läuft live auf [henrik.click/pixelweb](https://henrik.click/pixelweb/) und liegt in [`beispiel-seite/`](beispiel-seite/index.html). Lokal: `python -m http.server` im Repo-Ordner, dann `http://localhost:8000/beispiel-seite/` öffnen.
 
 ## So funktioniert es
 

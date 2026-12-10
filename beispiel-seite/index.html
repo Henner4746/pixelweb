@@ -61,28 +61,28 @@
     </div>
   </section>
 
-  <section class="kapitel" data-pixel-szene="form:kugel" data-pixel-bereich="rechts" data-pixel-wechsel="wirbel">
+  <section class="kapitel" data-pixel-szene="form:knoten" data-pixel-bereich="rechts" data-pixel-wechsel="wirbel">
     <div>
       <h2>Eine Bühne für die ganze Seite</h2>
-      <p>Jeder Abschnitt nennt eine Szene: Text, Bild, Form oder SVG-Pfad. Beim Scrollen wandern dieselben Teilchen zur nächsten Szene, hier im Wirbel.</p>
+      <p>Jeder Abschnitt nennt eine Szene: Text, Bild, 3D-Form oder SVG-Pfad. Beim Scrollen wandern dieselben Teilchen zur nächsten Szene, hier im Wirbel zu einem Torusknoten, der sich im Raum dreht. Beweg die Maus: Die Szene neigt sich mit.</p>
     </div>
   </section>
 
   <section class="kapitel" data-pixel-szene="bild:berge.jpg" data-pixel-bereich="rechts" data-pixel-wechsel="strom">
     <div>
       <h2>Bilder aus Teilchen</h2>
-      <p>Ein Foto wird zu Graustufen-Zellen. Der Übergang läuft als Strömung durch ein Curl-Feld, ohne dass die Teilchen verklumpen.</p>
+      <p>Ein Foto wird zu Graustufen-Zellen, helle Stellen treten nach vorn wie ein Relief. Der Übergang läuft als Strömung durch ein Curl-Feld, ohne dass die Teilchen verklumpen.</p>
     </div>
   </section>
 
-  <section class="kapitel" data-pixel-szene="form:welle" data-pixel-bereich="rechts" data-pixel-wechsel="explosion">
+  <section class="kapitel" data-pixel-szene="form:helix" data-pixel-bereich="rechts" data-pixel-wechsel="explosion">
     <div>
       <h2>Formen ohne Material</h2>
-      <p>Ring, Kugel, Raster, Welle und Spirale sind eingebaut. Hier fliegt alles einmal auseinander, bevor es sich neu ordnet.</p>
+      <p>Kugel, Torus, Galaxie, Wellenfläche, Gitter, Knoten und Doppelhelix sind eingebaut. Hier fliegt alles einmal auseinander, bevor es sich als Helix neu ordnet.</p>
       <div class="zahlen">
         <div><b data-pixel="scramble">8</b><span>Stile</span></div>
         <div><b data-pixel="scramble">9</b><span>Auftritte</span></div>
-        <div><b data-pixel="scramble">5</b><span>Übergänge</span></div>
+        <div><b data-pixel="scramble">7</b><span>3D-Formen</span></div>
       </div>
     </div>
   </section>
@@ -120,14 +120,6 @@
 <footer>pixelweb · Beispielseite des Skills</footer>
 
 <script src="../scripts/pixelweb.js"></script>
-<script>
-  pixelSeite({ stil: 'pixel', uebergang: { muster: 'diagonal' } });
-  pixelSchwarm(document.getElementById('terminal'), {
-    stil: 'terminal', steuerung: 'sicht', szenen: [{ text: 'ASCII' }, { form: 'spirale' }],
-  });
-  pixelSchwarm(document.getElementById('regen'), {
-    stil: 'regen', steuerung: 'sicht', szenen: [{ text: 'REGEN' }, { form: 'welle' }],
-  });
-</script>
+<script src="seite.js"></script>
 </body>
 </html>

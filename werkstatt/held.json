@@ -1,5 +1,74 @@
-{"breite": 1200, "hoehe": 420, "fps": 15, "dauer": 11.6,
- "optionen": {"stil": "pixel", "halten": 1300, "einflug": 2400, "wechselDauer": 1600, "schleife": false, "radius": 90,
-   "szenen": [{"text": "PIXELWEB", "unter": "Teilchen, die Webseiten bauen"}, {"form": "kugel", "wechsel": "wirbel"}, {"text": "BAUT GANZE\nSEITEN", "wechsel": "explosion"}]},
- "zeiger": [[2.5, -50, 150], [3.7, 1250, 230]],
- "aktionen": [{"t": 9.6, "tu": "abgang"}]}
+{
+ "breite": 980,
+ "hoehe": 424,
+ "fps": 12,
+ "dauer": 15.6,
+ "optionen": {
+  "stil": "staub",
+  "zelle": 3,
+  "fuellung": 1,
+  "leuchten": 0.75,
+  "unschaerfe": 0.7,
+  "spur": 0.5,
+  "auftritt": "wirbel",
+  "abgang": "wind",
+  "einflug": 2400,
+  "halten": 1100,
+  "wechselDauer": 1500,
+  "schleife": false,
+  "radius": 110,
+  "schrift": "900 1px Segoe UI Black, Segoe UI, system-ui, sans-serif",
+  "szenen": [
+   {
+    "form": "spirale"
+   },
+   {
+    "text": "PIXELWEB",
+    "unter": "Teilchen, die ganze Webseiten bauen",
+    "wechsel": "wirbel"
+   },
+   {
+    "form": "kugel",
+    "wechsel": "explosion"
+   },
+   {
+    "bild": "werkstatt/medien/geraet.png",
+    "kontrast": 1.25,
+    "wechsel": "strom",
+    "schwelle": 70
+   },
+   {
+    "text": "BAUT GANZE\nSEITEN",
+    "wechsel": "explosion"
+   }
+  ]
+ },
+ "zeiger": [
+  [
+   3.9,
+   -60,
+   170
+  ],
+  [
+   5.0,
+   1040,
+   250
+  ]
+ ],
+ "klick": [
+  [
+   5.1,
+   620,
+   200
+  ]
+ ],
+ "aktionen": [
+  {
+   "t": 13.9,
+   "tu": "abgang"
+  }
+ ],
+ "basis": "..",
+ "qualitaet": 100,
+ "stufen": 8
+}

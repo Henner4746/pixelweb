@@ -4,11 +4,20 @@ Teilchen fliegen ein und formen Text, Bilder, Formen oder echte Seitenelemente. 
 
 | | `scripts/pixelweb.js` (Webseite) | `scripts/pixel.py` (README, og:image, alles ohne JS) |
 |---|---|---|
-| Ausgabe | Canvas, 60 fps, Maus und Klick, folgt dem Scroll | animierte WebP, verlustfrei, 16 Graustufen, 15 fps |
+| Ausgabe | WebGL2 (Grafikkarte, bis 250 000 Teilchen, Leuchten, Tiefenunschärfe), Canvas 2D als Rückfall; Maus, Klick, Scroll | animierte WebP, verlustfrei, 16 Graustufen, 15 fps |
 | Darstellung | quadrat · punkt · zeichen (ASCII) · strich | quadrat · punkt (ab Zelle 5) |
 | Auftritte | vorn · oben · unten · seite · wirbel · strom · explosion · staub · druck | vorn · oben · unten · seite · wirbel · strom · explosion · staub |
 | Abgänge | tiefe · wind · fallen · zerfall · jeder Auftritt rückwärts | `abflug`, `fallen`, `glitch` |
 | Wechsel | bogen · wirbel · strom · explosion · staub | `wechsel` (bogen) |
+
+## 3D und WebGL (seit Version 2)
+- **Motor:** `motor: 'auto'` nimmt WebGL2, sonst Canvas 2D (dieselbe Rechnung). `strich` läuft immer in 2D, Element-Ebenen (`data-pixel`) ebenfalls. Höchstens ~12 WebGL-Flächen pro Seite: Browser begrenzen die Zahl der Kontexte.
+- **Raum pro Szene:** `raum: 'voll'` dreht sich (Standard für Formen), `'wiegen'` schwingt mit Tiefenwelle (Text, Bilder), `'aus'` flach. Global `raum: false` schaltet 3D ab. Fotos werden automatisch zum Relief.
+- **3D-Formen:** `kugel`, `ring` (Torus), `spirale` (Galaxienscheibe), `welle` (Fläche), `raster` (Würfelgitter), `knoten` (Torusknoten), `helix` (Doppelhelix). Eigene Punktwolken als `punkte: [[x, y, hell, tiefe], …]`.
+- **Leben:** `atmen: true` lässt Teilchen im Ruhezustand treiben; die Szene neigt sich zur Maus. Auf der Bühne schaut so die ganze Seite der Maus nach.
+- **Licht:** `leuchten` 0 bis 1,5 (Glühen in zwei Stufen, nur helle Stellen), `unschaerfe` 0 bis 1 (Tiefenunschärfe), `fuellung` Teilchen pro Zelle (WebGL; 2 bis 3 für dichte Wolken, 1 für README-Aufnahmen). Die Helligkeit gleicht die Füllung von selbst aus.
+- **Dichte:** Viele Teilchen entstehen über kleine Zellen (`zelle: 2` bis 3) plus `fuellung`. Für die Bühne einer Vollbild-Seite reichen `zelle: 3, fuellung: 2` für 100 000+.
+- **README-Aufnahmen von Leucht-Stilen:** 980 px breit (so breit ist die README-Spalte), 12 fps, `stufen: 8`, `fuellung: 1`. Jedes Bild einer bewegten Wolke kostet ~35 KB, also lieber kürzer als größer.
 
 ## pixelweb.js: die ganze Seite
 
