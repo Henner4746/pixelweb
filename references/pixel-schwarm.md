@@ -19,6 +19,10 @@ Teilchen fliegen ein und formen Text, Bilder, Formen oder echte Seitenelemente. 
 - **Dichte:** Viele Teilchen entstehen über kleine Zellen (`zelle: 2` bis 3) plus `fuellung`. Für die Bühne einer Vollbild-Seite reichen `zelle: 3, fuellung: 2` für 100 000+.
 - **README-Aufnahmen von Leucht-Stilen:** 980 px breit (so breit ist die README-Spalte), 12 fps, `stufen: 8`, `fuellung: 1`. Jedes Bild einer bewegten Wolke kostet ~35 KB, also lieber kürzer als größer.
 
+## Studio und Modelle
+- `studio/index.html` ist ein Editor ohne Server: Szenen, Regler, Live-Vorschau, Export. Die Engine braucht dafür `uhr` (eigene Zeit), `manuell` plus `s.bild(t)` (Bild für Bild, unabhängig vom Bildschirm-Takt), `dpr` (feste Pixeldichte), `s.umbauen(optionen)` und `s.farbeSetzen(f)`.
+- 3D-Modelle: `{ modell: url | File, kippen }`. OBJ, PLY (ASCII und binär, Gaussian-Splat-PLY mit Grundfarbe aus `f_dc_*`) und GLB (mit Knoten-Transformationen, Vertex-Farben). Die Oberfläche wird flächengewichtet abgetastet, Farben gibt es mit `farbe: 'bild'`. `kippen: true` für Modelle mit z nach oben (Scans, Splats).
+
 ## pixelweb.js: die ganze Seite
 
 ```html

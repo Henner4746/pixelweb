@@ -20,7 +20,7 @@
   <img src="https://img.shields.io/badge/Auftritte-9-555?style=flat-square&labelColor=1f2328" alt="9 Auftritte">
 </p>
 
-<p align="center"><a href="https://henrik.click/pixelweb/"><b>Live ansehen: henrik.click/pixelweb</b></a><br><sub>Mit Maus, Klick und Scroll. Dort atmet und dreht sich alles in Echtzeit.</sub></p>
+<p align="center"><a href="https://henrik.click/pixelweb/"><b>Live ansehen</b></a> · <a href="https://henrik.click/pixelweb/studio/"><b>Im Studio selbst gestalten</b></a><br><sub>Mit Maus, Klick und Scroll. Dort atmet und dreht sich alles in Echtzeit.</sub></p>
 
 <br>
 
@@ -58,6 +58,17 @@ Jede Bewegung wird pro Teilchen aus Ziel, Zufallswert und Fortschritt berechnet,
 </p>
 
 Jede Szene liegt im Raum. Formen sind echte 3D-Punktwolken und drehen sich, Text und Fotos wiegen sich in einer Tiefenwelle, helle Bildstellen treten als Relief nach vorn. Was vorn ist, wird größer und heller, was hinten liegt, kleiner, dunkler und unscharf. Im Ruhezustand atmen die Teilchen leicht, und die Szene neigt sich zur Maus. Auf der Grafikkarte rechnet ein Shader jede Bewegung pro Teilchen, danach kommen Leuchten in zwei Stufen und Spuren, die sauber ausklingen. Ohne WebGL2 übernimmt Canvas 2D mit derselben Rechnung.
+
+## Studio
+
+<p align="center"><a href="https://henrik.click/pixelweb/studio/"><img src="docs/bilder/studio.png" width="100%" alt="Das pixelweb Studio: links eine große Vorschau, in der leuchtende Teilchen das Wort PIXELWEB formen, rechts eine Tafel mit Szenenliste und Reglern."></a></p>
+
+Gestalten ohne Code, auch vom Handy: [henrik.click/pixelweb/studio](https://henrik.click/pixelweb/studio/).
+- **Szenen:** Text, Bild oder Logo, eine der 3D-Formen oder ein eigenes 3D-Modell (OBJ, PLY, Gaussian-Splat-PLY, GLB). Dateien zieht man einfach auf die Vorschau.
+- **Regler:** Stil, Dichte, Leuchten, Tiefenunschärfe und Bewegung, die Wirkung ist sofort live zu sehen.
+- **Export:** GIF für READMEs, Video (MP4), PNG, ein fertiger Baustein für Webseiten und ein Plan für `aufnahme.py`.
+
+Alle Dateien bleiben im Browser, nichts wird hochgeladen.
 
 ## Eine ganze Seite
 
@@ -149,6 +160,7 @@ scripts/pixel.py          Python-Motor für animierte WebPs ohne Browser
 scripts/aufnahme.py       echte Engine Bild für Bild als WebP aufnehmen
 scripts/readme-vorschau.py README durch GitHubs Renderer schicken und fotografieren
 scripts/vorlage.html      kleinster Startpunkt für eine Seite
+studio/                   Editor: Szenen, Regler, Export (PNG, GIF, Video, Baustein, Plan)
 beispiel-seite/           komplette Demo mit Bühne, allen Bausteinen und Seitenwechsel
 references/               Anti-Slop, Bewegung, Engine-Doku, README, Seitenaufbau, Quellen
 beispiele/                echte Abläufe aus dem Heimnetz-README

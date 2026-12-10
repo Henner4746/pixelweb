@@ -18,10 +18,11 @@
    steuerung:   auto (Zeitplan) | sicht (startet beim Sichtbarwerden) | scroll (folgt der Scrollposition)
    maus: weg | an | false     klick: welle | false
    Szenen: {text, unter, schrift, ausrichtung} · {bild, kontrast, schwelle, passen} · {form: kugel|ring|spirale|welle|raster|knoten|helix}
-           · {pfad: 'M…', box:[w,h], strich} · {punkte:[[x,y,hell,tiefe]…]} · {element}   – jede mit bereich: mitte|links|rechts|oben|unten|[x,y,w,h]
+           · {pfad: 'M…', box:[w,h], strich} · {punkte:[[x,y,hell,tiefe]…]} · {element} · {modell: url|File, kippen} (OBJ, PLY, Splat-PLY, GLB)   – jede mit bereich: mitte|links|rechts|oben|unten|[x,y,w,h]
            und raum: voll (dreht sich) | wiegen (schwingt mit Tiefenwelle) | aus
    motor: auto (WebGL2, sonst Canvas 2D) | webgl | 2d     leuchten 0…1.5 · unschaerfe 0…1 (Tiefenunschärfe) · fuellung (Teilchen pro Zelle, WebGL)
    raum: true | false (3D für alle Szenen) · atmen: true | false (Teilchen leben im Ruhezustand)
+   uhr: () => ms (eigene Zeit) · manuell: true (nur auf s.bild(t) malen) · s.umbauen(optionen) · s.geladen (Promise)
    prefers-reduced-motion → fertige Bilder ohne Bewegung, Überschriften/Bilder bleiben normal. */
 (function (g) {
   'use strict';
@@ -120,6 +121,153 @@
     return a;
   }
 
+  // ------------------------------------------------------------------ 3D-Modelle: OBJ, PLY (auch Gaussian Splats), GLB → Punktwolke
+  async function modellLaden(q, name) {
+    const buf = q instanceof ArrayBuffer ? q : q instanceof Blob ? await q.arrayBuffer() : await (await fetch(q)).arrayBuffer();
+    const k = new Uint8Array(buf, 0, Math.min(4, buf.byteLength));
+    if (k[0] === 0x67 && k[1] === 0x6c && k[2] === 0x54 && k[3] === 0x46) return glbLesen(buf);
+    if (new TextDecoder().decode(k.subarray(0, 3)) === 'ply') return plyLesen(buf);
+    return objLesen(new TextDecoder().decode(buf));
+  }
+  function objLesen(t) {
+    const P = [], C = [], F = [];
+    for (const z of t.split('\n')) {
+      if (z[0] === 'v' && z[1] === ' ') { const a = z.trim().split(/\s+/); P.push(+a[1], +a[2], +a[3]); if (a.length >= 7) C.push(+a[4], +a[5], +a[6]); }
+      else if (z[0] === 'f' && z[1] === ' ') {
+        const a = z.trim().split(/\s+/).slice(1).map((x) => { const i = parseInt(x, 10); return i < 0 ? P.length / 3 + i : i - 1; });
+        for (let i = 1; i + 1 < a.length; i++) F.push(a[0], a[i], a[i + 1]);
+      }
+    }
+    return { pos: Float32Array.from(P), farbe: C.length === P.length ? Float32Array.from(C) : null, dreiecke: F.length ? Uint32Array.from(F) : null };
+  }
+  function plyLesen(buf) {
+    const u8 = new Uint8Array(buf), kopf = new TextDecoder().decode(u8.subarray(0, Math.min(u8.length, 65536)));
+    const e = kopf.indexOf('end_header'), start = kopf.indexOf('\n', e) + 1;
+    let format = 'ascii'; const el = [];
+    for (const z of kopf.slice(0, e).split('\n').map((x) => x.trim())) {
+      const a = z.split(/\s+/);
+      if (a[0] === 'format') format = a[1];
+      else if (a[0] === 'element') el.push({ name: a[1], n: +a[2], props: [] });
+      else if (a[0] === 'property' && el.length) el[el.length - 1].props.push(a[1] === 'list' ? { liste: true, nTyp: a[2], typ: a[3], name: a[4] } : { typ: a[1], name: a[2] });
+    }
+    const GR = { char: 1, uchar: 1, int8: 1, uint8: 1, short: 2, ushort: 2, int16: 2, uint16: 2, int: 4, uint: 4, int32: 4, uint32: 4, float: 4, float32: 4, double: 8, float64: 8 };
+    const dv = new DataView(buf), le = format !== 'binary_big_endian';
+    let off = start, tok = null, ti = 0;
+    if (format === 'ascii') tok = new TextDecoder().decode(u8.subarray(start)).trim().split(/\s+/);
+    const lies = (typ) => {
+      if (tok) return +tok[ti++];
+      let v;
+      switch (typ) {
+        case 'char': case 'int8': v = dv.getInt8(off); break; case 'uchar': case 'uint8': v = dv.getUint8(off); break;
+        case 'short': case 'int16': v = dv.getInt16(off, le); break; case 'ushort': case 'uint16': v = dv.getUint16(off, le); break;
+        case 'int': case 'int32': v = dv.getInt32(off, le); break; case 'uint': case 'uint32': v = dv.getUint32(off, le); break;
+        case 'float': case 'float32': v = dv.getFloat32(off, le); break; default: v = dv.getFloat64(off, le);
+      }
+      off += GR[typ]; return v;
+    };
+    const P = [], C = [], F = [];
+    for (const E of el) {
+      const ix = Object.fromEntries(E.props.map((p, i) => [p.name, i])), w = new Array(E.props.length);
+      for (let i = 0; i < E.n; i++) {
+        for (let k = 0; k < E.props.length; k++) {
+          const p = E.props[k];
+          if (p.liste) { const n = lies(p.nTyp), l = []; for (let m = 0; m < n; m++) l.push(lies(p.typ)); w[k] = l; } else w[k] = lies(p.typ);
+        }
+        if (E.name === 'vertex') {
+          P.push(w[ix.x], w[ix.y], w[ix.z]);
+          if (ix.red != null) C.push(w[ix.red] / 255, w[ix.green] / 255, w[ix.blue] / 255);
+          else if (ix.f_dc_0 != null) C.push(0.5 + 0.2821 * w[ix.f_dc_0], 0.5 + 0.2821 * w[ix.f_dc_1], 0.5 + 0.2821 * w[ix.f_dc_2]);   // Splat: Grundfarbe aus SH-Band 0
+        } else if (E.name === 'face') {
+          const l = w[ix.vertex_indices != null ? ix.vertex_indices : ix.vertex_index];
+          if (l) for (let m = 1; m + 1 < l.length; m++) F.push(l[0], l[m], l[m + 1]);
+        }
+      }
+    }
+    return { pos: Float32Array.from(P), farbe: C.length === P.length ? Float32Array.from(C.map((v) => clamp(v, 0, 1))) : null, dreiecke: F.length ? Uint32Array.from(F) : null };
+  }
+  function glbLesen(buf) {
+    const dv = new DataView(buf); let off = 12, json = null, bin = null;
+    while (off + 8 <= buf.byteLength) {
+      const len = dv.getUint32(off, true), typ = dv.getUint32(off + 4, true), d = buf.slice(off + 8, off + 8 + len);
+      if (typ === 0x4e4f534a) json = JSON.parse(new TextDecoder().decode(d)); else if (typ === 0x004e4942) bin = d;
+      off += 8 + len;
+    }
+    const BD = new DataView(bin || new ArrayBuffer(0));
+    const acc = (i) => {
+      const a = json.accessors[i], bv = json.bufferViews[a.bufferView], komp = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 }[a.type];
+      const gr = { 5120: 1, 5121: 1, 5122: 2, 5123: 2, 5125: 4, 5126: 4 }[a.componentType];
+      const st = (bv.byteOffset || 0) + (a.byteOffset || 0), sch = bv.byteStride || komp * gr, aus = new Float32Array(a.count * komp);
+      for (let i = 0; i < a.count; i++) for (let c = 0; c < komp; c++) {
+        const o = st + i * sch + c * gr; let v;
+        switch (a.componentType) {
+          case 5126: v = BD.getFloat32(o, true); break; case 5125: v = BD.getUint32(o, true); break;
+          case 5123: v = BD.getUint16(o, true); if (a.normalized) v /= 65535; break; case 5121: v = BD.getUint8(o); if (a.normalized) v /= 255; break;
+          case 5122: v = BD.getInt16(o, true); if (a.normalized) v = Math.max(v / 32767, -1); break; default: v = BD.getInt8(o); if (a.normalized) v = Math.max(v / 127, -1);
+        }
+        aus[i * komp + c] = v;
+      }
+      return { d: aus, komp };
+    };
+    const mal = (a, b) => { const r = new Array(16); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { let x = 0; for (let k = 0; k < 4; k++) x += a[k * 4 + j] * b[i * 4 + k]; r[i * 4 + j] = x; } return r; };
+    const trs = (n) => {
+      if (n.matrix) return n.matrix;
+      const [tx, ty, tz] = n.translation || [0, 0, 0], [x, y, z, w] = n.rotation || [0, 0, 0, 1], [sx, sy, sz] = n.scale || [1, 1, 1];
+      return [(1 - 2 * (y * y + z * z)) * sx, 2 * (x * y + w * z) * sx, 2 * (x * z - w * y) * sx, 0, 2 * (x * y - w * z) * sy, (1 - 2 * (x * x + z * z)) * sy, 2 * (y * z + w * x) * sy, 0,
+        2 * (x * z + w * y) * sz, 2 * (y * z - w * x) * sz, (1 - 2 * (x * x + y * y)) * sz, 0, tx, ty, tz, 1];
+    };
+    const P = [], C = [], F = []; let bunt = false;
+    const besuch = (ni, M0) => {
+      const n = json.nodes[ni], M = mal(M0, trs(n));
+      if (n.mesh != null) for (const pr of json.meshes[n.mesh].primitives) {
+        if (pr.attributes.POSITION == null) continue;
+        const p = acc(pr.attributes.POSITION).d, basis = P.length / 3;
+        for (let i = 0; i < p.length; i += 3) { const x = p[i], y = p[i + 1], z = p[i + 2]; P.push(M[0] * x + M[4] * y + M[8] * z + M[12], M[1] * x + M[5] * y + M[9] * z + M[13], M[2] * x + M[6] * y + M[10] * z + M[14]); }
+        if (pr.attributes.COLOR_0 != null) { const c = acc(pr.attributes.COLOR_0); for (let i = 0; i < c.d.length; i += c.komp) C.push(c.d[i], c.d[i + 1], c.d[i + 2]); bunt = true; }
+        else for (let i = 0; i < p.length; i += 3) C.push(1, 1, 1);
+        if (pr.indices != null) { const ix = acc(pr.indices).d; for (let i = 0; i + 2 < ix.length; i += 3) F.push(basis + ix[i], basis + ix[i + 1], basis + ix[i + 2]); }
+        else for (let i = 0; i + 2 < p.length / 3; i += 3) F.push(basis + i, basis + i + 1, basis + i + 2);
+      }
+      for (const k of n.children || []) besuch(k, M);
+    };
+    const sc = json.scenes ? json.scenes[json.scene || 0] : { nodes: json.nodes.map((_, i) => i) };
+    for (const ni of sc.nodes) besuch(ni, [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
+    return { pos: Float32Array.from(P), farbe: bunt ? Float32Array.from(C) : null, dreiecke: F.length ? Uint32Array.from(F) : null };
+  }
+  // Gleichmäßige Punkte auf der Oberfläche (flächengewichtet), normiert auf die Einheit der Formen
+  function modellPunkte(m, anzahl, kippen) {
+    const p = m.pos, nV = p.length / 3, lo = [1e30, 1e30, 1e30], hi = [-1e30, -1e30, -1e30];
+    for (let i = 0; i < nV; i++) for (let c = 0; c < 3; c++) { const v = p[i * 3 + c]; if (v < lo[c]) lo[c] = v; if (v > hi[c]) hi[c] = v; }
+    const mi = [0, 1, 2].map((c) => (lo[c] + hi[c]) / 2), sk = 0.84 / Math.max(1e-9, ...[0, 1, 2].map((c) => hi[c] - lo[c]));
+    const pts = [], col = [];
+    const nehmen = (x, y, z, r, g, b) => {
+      const X = (x - mi[0]) * sk, Y = (y - mi[1]) * sk, Z = (z - mi[2]) * sk;
+      const up = kippen ? Z : Y, tief = kippen ? -Y : Z;   // kippen: Modell mit z nach oben (Scans, Splats)
+      pts.push([0.5 + X, 0.5 - up, m.farbe ? clamp(0.25 + 0.75 * (0.3 * r + 0.59 * g + 0.11 * b), 0.2, 1) : 0.92, tief]);
+      col.push((clamp(r * 255, 0, 255) << 16) | (clamp(g * 255, 0, 255) << 8) | clamp(b * 255, 0, 255));
+    };
+    const F = m.dreiecke, C = m.farbe;
+    if (F && F.length >= 3) {
+      const nT = F.length / 3, kum = new Float64Array(nT); let sum = 0;
+      for (let t = 0; t < nT; t++) {
+        const a = F[t * 3] * 3, b = F[t * 3 + 1] * 3, c = F[t * 3 + 2] * 3;
+        const ux = p[b] - p[a], uy = p[b + 1] - p[a + 1], uz = p[b + 2] - p[a + 2], vx = p[c] - p[a], vy = p[c + 1] - p[a + 1], vz = p[c + 2] - p[a + 2];
+        sum += Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx) / 2; kum[t] = sum;
+      }
+      for (let i = 0; i < anzahl; i++) {
+        const r = Math.random() * sum; let lo2 = 0, hi2 = nT - 1;
+        while (lo2 < hi2) { const m2 = (lo2 + hi2) >> 1; if (kum[m2] < r) lo2 = m2 + 1; else hi2 = m2; }
+        let u = Math.random(), v = Math.random(); if (u + v > 1) { u = 1 - u; v = 1 - v; }
+        const a = F[lo2 * 3] * 3, b = F[lo2 * 3 + 1] * 3, c = F[lo2 * 3 + 2] * 3;
+        nehmen(p[a] + (p[b] - p[a]) * u + (p[c] - p[a]) * v, p[a + 1] + (p[b + 1] - p[a + 1]) * u + (p[c + 1] - p[a + 1]) * v, p[a + 2] + (p[b + 2] - p[a + 2]) * u + (p[c + 2] - p[a + 2]) * v,
+          C ? C[a] : 1, C ? C[a + 1] : 1, C ? C[a + 2] : 1);
+      }
+    } else {
+      const schritt = Math.max(1, nV / anzahl);
+      for (let f = 0; f < nV && pts.length < anzahl; f += schritt) { const i = (f | 0) * 3; nehmen(p[i], p[i + 1], p[i + 2], C ? C[i] : 1, C ? C[i + 1] : 1, C ? C[i + 2] : 1); }
+    }
+    return { pts, col };
+  }
+
   // Zeichnet eine Szene in einen Raster-Kontext (Koordinaten in CSS-px, Raster = 1 Zelle pro Pixel).
   function szeneZeichnen(x, sz, R, o, herkunft) {
     const [rx, ry, rw, rh] = R;
@@ -184,16 +332,18 @@
     const b = Array.isArray(name) ? name : BEREICHE[name] || BEREICHE.mitte;
     const R = [b[0] * W, b[1] * H, b[2] * W, b[3] * H];
     const X = [], Y = [], Zt = [], V = [], F = [];
-    const raum = sz.raum || (o.raum === false || sz.element ? 'aus' : sz.form ? 'voll' : 'wiegen');
-    const welle = sz.tiefenwelle != null ? sz.tiefenwelle : raum === 'aus' ? 0 : sz.text != null ? 1 : sz.bild ? 0.4 : sz.form ? 0 : 0.6;
+    const raum = sz.raum || (o.raum === false || sz.element ? 'aus' : sz.form || sz.modell ? 'voll' : 'wiegen');
+    const welle = sz.tiefenwelle != null ? sz.tiefenwelle : raum === 'aus' ? 0 : sz.text != null ? 1 : sz.bild ? 0.4 : sz.form || sz.modell ? 0 : 0.6;
     const mitte = [R[0] + R[2] / 2, R[1] + R[3] / 2];
-    if (sz.form || sz.punkte) {   // Punkte direkt (3D)
-      const m = Math.min(R[2], R[3]);
-      const pts = sz.punkte || formPunkte(sz.form, sz.anzahl || Math.round((R[2] * R[3]) / (z * z) * 0.22 * (o._dicht || 1)));
-      for (const [px, py, v, pz] of pts) {
+    if (sz.form || sz.punkte || sz.modell) {   // Punkte direkt (3D)
+      const m = Math.min(R[2], R[3]), anzahl = sz.anzahl || Math.round((R[2] * R[3]) / (z * z) * 0.22 * (o._dicht || 1));
+      let pts = sz.punkte, col = null;
+      if (sz.modell) { if (!sz._modell) return { X, Y, Z: Zt, V, F, n: 0, mitte, raum, welle }; ({ pts, col } = modellPunkte(sz._modell, anzahl, sz.kippen)); }
+      else if (!pts) pts = formPunkte(sz.form, anzahl);
+      pts.forEach(([px, py, v, pz], i) => {
         X.push(mitte[0] + (px - 0.5) * m); Y.push(mitte[1] + (py - 0.5) * m); Zt.push((pz || 0) * m);
-        V.push(v == null ? 1 : v); F.push(0xffffff);
-      }
+        V.push(v == null ? 1 : v); F.push(col && o.farbe === 'bild' ? col[i] : 0xffffff);
+      });
     } else {
       const c = document.createElement('canvas'); c.width = GW; c.height = GH;
       const x = c.getContext('2d', { willReadFrequently: true });
@@ -222,7 +372,7 @@
   function lauf(jetzt) {
     raf = 0;
     let mehr = false;
-    for (const s of alle) if (s.tick(jetzt)) mehr = true;
+    for (const s of alle) if (!s.o.manuell && s.tick(s.o.uhr ? s.o.uhr() : jetzt)) mehr = true;
     if (mehr) raf = requestAnimationFrame(lauf);
   }
   const wecken = () => { if (!raf) raf = requestAnimationFrame(lauf); };
@@ -518,7 +668,8 @@ void main(){ vec4 s = texture(uS, vUv); vec3 c = s.rgb + (texture(uB1, vUv).rgb 
     constructor(canvas, opt) {
       const o = Object.assign({}, STANDARD, STILE[opt.stil] || {}, opt);
       if (typeof opt.wechsel === 'number') { o.wechselDauer = opt.wechsel; o.wechsel = (STILE[opt.stil] || STANDARD).wechsel; }
-      this.c = canvas; this.o = o; this.par = 0; this.wellePunkt = null;
+      this.c = canvas; this.o = o; this.par = 0; this.wellePunkt = null; this.tJetzt = 0;
+      this.zeit = () => (this.o.uhr ? this.o.uhr() : performance.now());   // eigene Uhr: Export Bild für Bild
       // Motor: WebGL2 (Grafikkarte, Leuchten, viele Teilchen) oder Canvas 2D (Rückfall, Lichtstriche)
       if (o.motor !== '2d' && o.darstellung !== 'strich' && typeof WebGL2RenderingContext !== 'undefined') {
         let gl = null;
@@ -540,13 +691,38 @@ void main(){ vec4 s = texture(uS, vUv); vec3 c = s.rgb + (texture(uB1, vUv).rgb 
       if (io) io.observe(canvas);
       this.ro = new ResizeObserver(() => { clearTimeout(this.rz); this.rz = setTimeout(() => this.bereit && this.messen(), 150); });
       this.ro.observe(canvas);
-      Promise.all([...o.szenen.filter((s) => s.bild).map((s) => bildLaden(s.bild).then((im) => (s._bild = im))), document.fonts ? document.fonts.ready : 0])
-        .then(() => { if (this.aus) return; this.messen(); this.bereit = true; this.starten(); });
+      this.geladen = this.laden().then(() => { if (this.aus) return; this.messen(); this.bereit = true; this.starten(); });
     }
+
+    laden() {
+      const o = this.o;
+      return Promise.all([
+        ...o.szenen.filter((s) => s.bild && !s._bild).map((s) => bildLaden(s.bild).then((im) => (s._bild = im))),
+        ...o.szenen.filter((s) => s.modell && !s._modell).map((s) => modellLaden(s.modell, s.modellName).then((m) => (s._modell = m))
+          .catch((e) => { console.warn('pixelweb: Modell nicht lesbar', e); s._modell = null; })),
+        document.fonts ? document.fonts.ready : 0,
+      ]);
+    }
+
+    // Optionen ändern ohne neue Canvas (Studio): neu abtasten, neu starten
+    umbauen(opt) {
+      const o = Object.assign({}, STANDARD, STILE[opt.stil] || {}, opt);
+      if ((o.darstellung === 'strich') !== (this.o.darstellung === 'strich') && this.gl) throw new Error('Wechsel zu/von strich braucht eine neue Canvas');
+      this.o = o; if (this.maler) this.maler.o = o;
+      this.bereit = false; this.lage = { art: 'leer', k: 0, T: 0, t0: 0 }; this.phase = null;
+      this.geladen = this.laden().then(() => { if (this.aus) return; this.messen(); this.bereit = true; this.starten(); });
+      return this.geladen;
+    }
+
+    // Farbe ändern ohne neu aufzubauen (Studio-Regler)
+    farbeSetzen(f) { this.o.farbe = f; this.farbe = f; if (this.maler) this.maler.tinte = farbeRGB(f); }
+
+    // Ein Bild zur Zeit t malen, unabhängig von Sichtbarkeit und Bildschirm-Takt (Export)
+    bild(t) { if (!this.bereit) return false; this.sichtbar = true; this.anteil = 1; return this.tick(t); }
 
     messen() {
       const o = this.o, r = this.c.getBoundingClientRect();
-      this.dpr = Math.min(2, g.devicePixelRatio || 1);
+      this.dpr = o.dpr || Math.min(2, g.devicePixelRatio || 1);
       this.W = Math.max(1, r.width); this.H = Math.max(1, r.height);
       this.c.width = Math.round(this.W * this.dpr); this.c.height = Math.round(this.H * this.dpr);
       if (this.ctx) this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
@@ -592,7 +768,7 @@ void main(){ vec4 s = texture(uS, vUv); vec3 c = s.rgb + (texture(uB1, vUv).rgb 
         this.QX.push(new Float32Array(N)); this.QY.push(new Float32Array(N)); this.QK.push(new Float32Array(N)); this.QS.push(new Float32Array(N));
       }
       if (this.gl) { this.farbe = this.farbe || '#e6edf3'; this.maler.laden(this); }
-      if (ruhig() || this.lage.art === 'halten') { this.leeren(); this.zeichnen(performance.now(), ruhig()); }
+      if (ruhig() || this.lage.art === 'halten') { this.leeren(); this.zeichnen(this.zeit(), ruhig()); }
     }
 
     leeren() { if (this.gl) this.maler.leeren(); else this.ctx.clearRect(0, 0, this.W, this.H); }
@@ -631,7 +807,7 @@ void main(){ vec4 s = texture(uS, vUv); vec3 c = s.rgb + (texture(uB1, vUv).rgb 
       if (o.steuerung === 'auto') this.setze('einflug', 0);
       wecken();
     }
-    setze(art, k, b) { this.lage = { art, k, b, T: 0, t0: performance.now() }; }
+    setze(art, k, b) { this.lage = { art, k, b, T: 0, t0: this.zeit() }; }
 
     // ---------- Steuerung pro Frame
     tick(jetzt) {
@@ -697,7 +873,7 @@ void main(){ vec4 s = texture(uS, vUv); vec3 c = s.rgb + (texture(uB1, vUv).rgb 
           x = sx + (tx - sx) * e + F[0] * A; y = sy + (ty - sy) * e + F[1] * A; break;
         }
         case 'explosion': { const e2 = zurueck(tt); x = cx + (tx - cx) * e2 + this.ax[j] * 10 * (1 - tt); y = cy + (ty - cy) * e2 + this.ay[j] * 10 * (1 - tt); z = 1 + (1 - tt) * 0.6; a = tt > 0 ? 1 : 0; break; }
-        case 'staub': a = tt >= 1 ? 1 : tt > 0 ? (hash(j, (performance.now() / 50) | 0) < 0.25 + tt * 0.7 ? tt : 0) : 0; break;
+        case 'staub': a = tt >= 1 ? 1 : tt > 0 ? (hash(j, (this.tJetzt / 50) | 0) < 0.25 + tt * 0.7 ? tt : 0) : 0; break;
         case 'druck': x = tx + (1 - e) * 18; a = tt > 0 ? 1 : 0; z = 1 + (1 - e) * 0.8; break;
         default: {   // vorn
           z = 1 + (1 - e) * (4 + s * 6);
@@ -714,7 +890,7 @@ void main(){ vec4 s = texture(uS, vUv); vec3 c = s.rgb + (texture(uB1, vUv).rgb 
       switch (art) {
         case 'wind': { const F = wirbelfeld(tx * 0.006 + T, ty * 0.006); R[0] = tx + e * W * (0.5 + s) + F[0] * 60 * tt; R[1] = ty - e * 60 * s + F[1] * 60 * tt; R[3] = 1 - e * 0.7; return; }
         case 'fallen': { const boden = H - this.o.zelle * (1 + ((s * 4) | 0)); R[0] = tx + this.ax[j] * 30 * tt; R[1] = Math.min(ty + H * 1.6 * e, boden); R[3] = 1 - 0.6 * tt; return; }
-        case 'zerfall': R[0] = tx; R[1] = ty; R[3] = tt < 1 && hash(j, (performance.now() / 50) | 0) > tt ? 1 - tt * 0.5 : 0; return;
+        case 'zerfall': R[0] = tx; R[1] = ty; R[3] = tt < 1 && hash(j, (this.tJetzt / 50) | 0) > tt ? 1 - tt * 0.5 : 0; return;
         case 'tiefe': { const z = 1 - e * 0.97; R[0] = W / 2 + (tx - W / 2) * z; R[1] = H / 2 + (ty - H / 2) * z; R[2] = z; return; }
         default: this.ein(art, j, 1 - T, k, R);
       }
@@ -747,7 +923,7 @@ void main(){ vec4 s = texture(uS, vUv); vec3 c = s.rgb + (texture(uB1, vUv).rgb 
       const r = this.c.getBoundingClientRect();
       if (cx < r.left || cx > r.right || cy < r.top || cy > r.bottom) return;
       const mx = cx - r.left, my = cy - r.top, R = this.o.radius * 4, k = this.lage.k || 0;
-      if (this.gl) { this.wellePunkt = [mx, my, performance.now()]; return; }
+      if (this.gl) { this.wellePunkt = [mx, my, this.zeit()]; return; }
       for (let j = 0; j < this.N; j++) {
         const dx = this.QX[k][j] - mx, dy = this.QY[k][j] - my, d = Math.hypot(dx, dy);
         if (d < R && d > 0) { const f = (1 - d / R) * 22; this.vx[j] += (dx / d) * f; this.vy[j] += (dy / d) * f; }
@@ -758,6 +934,7 @@ void main(){ vec4 s = texture(uS, vUv); vec3 c = s.rgb + (texture(uB1, vUv).rgb 
     zeichnen(jetzt, still) {
       const L = this.lage;
       if (L.art === 'leer') return;
+      this.tJetzt = jetzt;
       this.parallaxe(still);
       if (this.gl) return this.maler.malen(this, jetzt, still);
       this.projiziere(L.k, jetzt, still);
@@ -843,7 +1020,10 @@ void main(){ vec4 s = texture(uS, vUv); vec3 c = s.rgb + (texture(uB1, vUv).rgb 
     weiter() { const L = this.lage, n = this.o.szenen.length; if (n > 1) { this.setze('wechsel', L.k, (L.k + 1) % n); wecken(); } }
     zu(i) { this.setze('wechsel', this.lage.k, i); wecken(); }
     abgang() { this.setze('abgang', this.lage.k); wecken(); }
-    stopp() { this.aus = true; alle.delete(this); this.ro.disconnect(); if (io) io.unobserve(this.c); }
+    stopp() {
+      this.aus = true; alle.delete(this); this.ro.disconnect(); if (io) io.unobserve(this.c);
+      if (this.gl) { const e = this.gl.getExtension('WEBGL_lose_context'); if (e) e.loseContext(); }   // Browser erlauben nur wenige WebGL-Flächen
+    }
   }
 
   function pixelSchwarm(canvas, o) { return new Schwarm(canvas, o || {}); }
@@ -1040,7 +1220,7 @@ void main(){ vec4 s = texture(uS, vUv); vec3 c = s.rgb + (texture(uB1, vUv).rgb 
     return fertig;
   }
 
-  const api = { pixelSchwarm, pixelSeite, pixelUebergang, pixelBuehne, STILE };
+  const api = { pixelSchwarm, pixelSeite, pixelUebergang, pixelBuehne, STILE, modellLaden };
   Object.assign(g, api);
   if (typeof module === 'object' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

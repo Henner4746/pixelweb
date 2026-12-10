@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect width=%2716%27 height=%2716%27 rx=%273%27 fill=%27%230b0e13%27/%3E%3Cg fill=%27%23e8ecf1%27%3E%3Crect x=%273%27 y=%273%27 width=%274%27 height=%274%27/%3E%3Crect x=%279%27 y=%273%27 width=%274%27 height=%274%27 opacity=%27.55%27/%3E%3Crect x=%273%27 y=%279%27 width=%274%27 height=%274%27 opacity=%27.55%27/%3E%3Crect x=%279%27 y=%279%27 width=%274%27 height=%274%27/%3E%3C/g%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>pixelweb Studio</title>
+<meta name="description" content="Szenen aus einfliegenden Teilchen gestalten und als Bild, GIF, Video oder Baustein für Webseiten exportieren.">
+<meta name="color-scheme" content="dark">
+<link rel="stylesheet" href="studio.css">
+</head>
+<body>
+<div class="app">
+  <main class="buehne" id="buehne">
+    <div class="rahmen" id="rahmen"><canvas id="vorschau"></canvas></div>
+    <div class="ablage" id="ablage" hidden><span>Loslassen: Bild, Logo oder 3D-Modell wird zur neuen Szene</span></div>
+    <div class="leiste">
+      <div class="formate" id="formate" role="radiogroup" aria-label="Format"></div>
+      <button type="button" class="knopf leise" id="nochmal">Neu abspielen</button>
+    </div>
+  </main>
+
+  <aside class="tafel" aria-label="Einstellungen">
+    <header class="kopf">
+      <h1>pixelweb Studio</h1>
+      <p>Szenen anlegen, Regler drehen, exportieren. Dateien bleiben in deinem Browser.</p>
+    </header>
+
+    <section>
+      <h2>Szenen</h2>
+      <ol class="szenen" id="szenen"></ol>
+      <div class="hinzu">
+        <button type="button" class="knopf" data-neu="text">Text</button>
+        <label class="knopf">Bild oder Logo<input type="file" accept="image/*,.svg" id="neuBild" hidden></label>
+        <button type="button" class="knopf" data-neu="form">3D-Form</button>
+        <label class="knopf">3D-Modell<input type="file" accept=".obj,.ply,.glb" id="neuModell" hidden></label>
+      </div>
+      <p class="hinweis">Dateien kannst du auch einfach auf die Vorschau ziehen. Modelle: OBJ, PLY (auch Gaussian Splats), GLB.</p>
+    </section>
+
+    <section>
+      <h2>Aussehen</h2>
+      <div class="felder" id="aussehen"></div>
+    </section>
+
+    <section>
+      <h2>Bewegung</h2>
+      <div class="felder" id="bewegung"></div>
+    </section>
+
+    <section>
+      <h2>Export</h2>
+      <div class="felder" id="exportfelder"></div>
+      <div class="exporte">
+        <button type="button" class="knopf haupt" data-export="gif">GIF für README</button>
+        <button type="button" class="knopf" data-export="video">Video</button>
+        <button type="button" class="knopf" data-export="png">Bild (PNG)</button>
+        <button type="button" class="knopf" data-export="baustein">Baustein für Webseiten</button>
+        <button type="button" class="knopf" data-export="plan">Plan für aufnahme.py</button>
+      </div>
+      <div class="fortschritt" id="fortschritt" hidden><div></div></div>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+    </section>
+
+    <section>
+      <h2>Projekt</h2>
+      <div class="exporte">
+        <button type="button" class="knopf" id="speichern">Speichern</button>
+        <label class="knopf">Öffnen<input type="file" accept=".json" id="oeffnen" hidden></label>
+        <button type="button" class="knopf" id="teilen">Link kopieren</button>
+        <button type="button" class="knopf leise" id="zuruecksetzen">Zurücksetzen</button>
+      </div>
+      <p class="hinweis">Der Link enthält alle Einstellungen, aber keine eigenen Dateien. Gespeicherte Projekte enthalten auch Bilder.</p>
+    </section>
+
+    <footer class="fuss"><a href="../">Zur Beispielseite</a> · <a href="https://github.com/Henner4746/pixelweb">pixelweb auf GitHub</a></footer>
+  </aside>
+</div>
+<script src="../scripts/pixelweb.js"></script>
+<script src="studio.js"></script>
+</body>
+</html>

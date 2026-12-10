@@ -19,5 +19,15 @@ for n in os.listdir(quelle):
     else:
         shutil.copy2(p, ziel)
 shutil.copy2(os.path.join(wurzel, 'scripts', 'pixelweb.js'), ziel)
-for n in sorted(os.listdir(ziel)):
-    print(f'{os.path.getsize(os.path.join(ziel, n)) // 1024:6} KB  {n}')
+# Studio unter /studio/, Engine liegt eine Ebene höher
+studio = os.path.join(ziel, 'studio'); os.makedirs(studio)
+for n in os.listdir(os.path.join(wurzel, 'studio')):
+    t = open(os.path.join(wurzel, 'studio', n), encoding='utf-8').read()
+    if n.endswith('.html'):
+        t = t.replace('../scripts/pixelweb.js', '../pixelweb.js')
+        assert '<script>' not in t, f'studio/{n}: Inline-Skript würde an der CSP scheitern'
+    open(os.path.join(studio, n), 'w', encoding='utf-8', newline='\n').write(t)
+for wurzel2, _, dateien in os.walk(ziel):
+    for n in sorted(dateien):
+        q = os.path.join(wurzel2, n)
+        print(f'{os.path.getsize(q) // 1024:6} KB  {os.path.relpath(q, ziel)}')
