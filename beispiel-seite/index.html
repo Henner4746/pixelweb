@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>pixelweb: eine ganze Seite aus einfliegenden Pixeln</title>
+<meta name="description" content="Beispielseite des pixelweb-Skills: Bühne, die beim Scrollen morpht, Überschriften und Bilder, die sich zusammensetzen, Seitenwechsel aus Pixeln.">
+<style>
+  :root {
+    --grund: oklch(15% 0.012 255);
+    --tinte: oklch(94% 0.006 255);
+    --leise: oklch(70% 0.014 255);
+    --linie: oklch(30% 0.014 255);
+    --aus: cubic-bezier(0.16, 1, 0.3, 1);
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--grund); color: var(--tinte); font: 400 1.0625rem/1.6 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
+  body { margin: 0; }
+  ::selection { background: var(--tinte); color: var(--grund); }
+  :focus-visible { outline: 2px solid var(--tinte); outline-offset: 3px; }
+  a { color: inherit; text-underline-offset: 0.22em; }
+  h1, h2 { font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; font-weight: 800; letter-spacing: -0.03em; line-height: 1; text-wrap: balance; margin: 0 0 1.25rem; }
+  h2 { font-size: clamp(2.4rem, 6vw, 4.6rem); }
+  p { max-width: 58ch; text-wrap: pretty; color: var(--leise); margin: 0 0 1rem; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* Bühne: liegt fest hinter der Seite, Abschnitte geben die Szenen vor */
+  #buehne { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; color: var(--tinte); }
+  main { position: relative; }
+  .kapitel { min-height: 100svh; display: grid; align-content: center; padding: 6rem clamp(1.25rem, 6vw, 6rem); }
+  .kapitel > div { max-width: min(46rem, 48vw); }
+  .kopf { align-content: end; }
+  .kopf > div { max-width: none; padding-bottom: 1rem; }
+  .zahlen { display: flex; gap: clamp(1.5rem, 5vw, 4rem); margin-top: 2rem; font-variant-numeric: tabular-nums; }
+  .zahlen b { display: block; font-size: clamp(2rem, 4vw, 3rem); font-weight: 700; color: var(--tinte); line-height: 1.1; }
+  .zahlen span { color: var(--leise); font-size: 0.95rem; }
+
+  /* normale Abschnitte ohne Bühnen-Szene, mit eigenem Untergrund */
+  .flaeche { position: relative; background: var(--grund); padding: 8rem clamp(1.25rem, 6vw, 6rem); border-top: 1px solid var(--linie); }
+  .zwei { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 5vw, 5rem); align-items: center; }
+  figure { margin: 0; }
+  figure img { display: block; width: 100%; height: auto; border-radius: 6px; }
+  figcaption { color: var(--leise); font-size: 0.9rem; margin-top: 0.75rem; }
+  .terminal { height: 300px; width: 100%; display: block; color: oklch(88% 0.08 150); background: oklch(12% 0.01 255); border-radius: 6px; }
+  .regen { height: 300px; width: 100%; display: block; color: var(--tinte); }
+  .knopf { display: inline-flex; min-height: 48px; align-items: center; padding: 0 1.5rem; border-radius: 999px; background: var(--tinte); color: var(--grund); font-weight: 650; text-decoration: none; transition: transform 160ms var(--aus); }
+  .knopf:hover { transform: translateY(-1px); }
+  footer { position: relative; background: var(--grund); padding: 3rem clamp(1.25rem, 6vw, 6rem); color: var(--leise); border-top: 1px solid var(--linie); }
+  @media (max-width: 699px) { .zwei { grid-template-columns: 1fr; } .kapitel { align-content: start; padding-top: 4rem; } .kopf { align-content: end; } .kapitel > div { max-width: none; } }
+  @media (prefers-reduced-motion: reduce) { * { transition-duration: 0.01ms !important; } }
+</style>
+</head>
+<body>
+<canvas id="buehne" data-pixel-buehne></canvas>
+<main>
+  <section class="kapitel kopf" data-pixel-szene="text:PIXELWEB|aus Pixeln gebaut" data-pixel-bereich="0,0,1,0.78">
+    <div>
+      <h1 class="sr-only">PIXELWEB</h1>
+      <p>Scroll langsam. Die Bühne hinter der Seite formt sich bei jedem Abschnitt neu.</p>
+    </div>
+  </section>
+
+  <section class="kapitel" data-pixel-szene="form:kugel" data-pixel-bereich="rechts" data-pixel-wechsel="wirbel">
+    <div>
+      <h2>Eine Bühne für die ganze Seite</h2>
+      <p>Jeder Abschnitt nennt eine Szene: Text, Bild, Form oder SVG-Pfad. Beim Scrollen wandern dieselben Teilchen zur nächsten Szene, hier im Wirbel.</p>
+    </div>
+  </section>
+
+  <section class="kapitel" data-pixel-szene="bild:berge.jpg" data-pixel-bereich="rechts" data-pixel-wechsel="strom">
+    <div>
+      <h2>Bilder aus Teilchen</h2>
+      <p>Ein Foto wird zu Graustufen-Zellen. Der Übergang läuft als Strömung durch ein Curl-Feld, ohne dass die Teilchen verklumpen.</p>
+    </div>
+  </section>
+
+  <section class="kapitel" data-pixel-szene="form:welle" data-pixel-bereich="rechts" data-pixel-wechsel="explosion">
+    <div>
+      <h2>Formen ohne Material</h2>
+      <p>Ring, Kugel, Raster, Welle und Spirale sind eingebaut. Hier fliegt alles einmal auseinander, bevor es sich neu ordnet.</p>
+      <div class="zahlen">
+        <div><b data-pixel="scramble">8</b><span>Stile</span></div>
+        <div><b data-pixel="scramble">9</b><span>Auftritte</span></div>
+        <div><b data-pixel="scramble">5</b><span>Übergänge</span></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<section class="flaeche">
+  <div class="zwei">
+    <div>
+      <h2 data-pixel data-pixel-auftritt="wirbel">Überschriften setzen sich zusammen</h2>
+      <p>Die Überschrift ist echtes HTML. Pixel fliegen in ihrer Schrift ein, danach blendet die echte Schrift ein. Das bleibt markierbar, lesbar für Screenreader und sichtbar ohne JavaScript.</p>
+    </div>
+    <figure data-pixel data-pixel-stil="halbton" data-pixel-farbe="bild">
+      <img src="berge.jpg" width="900" height="600" alt="Berge in der Dämmerung mit hellem Mond">
+      <figcaption>Stil „halbton“ mit Bildfarben: Punkte erscheinen, dann das echte Bild.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="flaeche">
+  <div class="zwei">
+    <canvas class="terminal" id="terminal"></canvas>
+    <div>
+      <h2 data-pixel data-pixel-auftritt="druck" data-pixel-darstellung="quadrat">Acht Stile, nicht ein Look</h2>
+      <p>Links „terminal“: Zeichen statt Pixel, Zeile für Zeile gedruckt. Unten „regen“: Lichtstriche fallen von oben. Klick in eine Fläche, dann läuft eine Welle durch.</p>
+    </div>
+  </div>
+  <canvas class="regen" id="regen" style="margin-top:4rem"></canvas>
+</section>
+
+<section class="flaeche">
+  <h2 data-pixel data-pixel-auftritt="explosion">Und zum Schluss ein Seitenwechsel</h2>
+  <p>Interne Links decken den Bildschirm mit Pixeln ab, die nächste Seite löst sie wieder auf.</p>
+  <a class="knopf" href="seite2.html">Zur zweiten Seite</a>
+</section>
+<footer>pixelweb · Beispielseite des Skills</footer>
+
+<script src="../scripts/pixelweb.js"></script>
+<script>
+  pixelSeite({ stil: 'pixel', uebergang: { muster: 'diagonal' } });
+  pixelSchwarm(document.getElementById('terminal'), {
+    stil: 'terminal', steuerung: 'sicht', szenen: [{ text: 'ASCII' }, { form: 'spirale' }],
+  });
+  pixelSchwarm(document.getElementById('regen'), {
+    stil: 'regen', steuerung: 'sicht', szenen: [{ text: 'REGEN' }, { form: 'welle' }],
+  });
+</script>
+</body>
+</html>

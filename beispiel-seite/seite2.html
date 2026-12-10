@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pixelweb: zweite Seite</title>
+<style>
+  html { background: oklch(15% 0.012 255); color: oklch(94% 0.006 255); font: 400 1.0625rem/1.6 "Segoe UI", system-ui, sans-serif; color-scheme: dark; }
+  body { margin: 0; }
+  .held { position: relative; height: 100svh; }
+  .held canvas { position: absolute; inset: 0; width: 100%; height: 100%; color: oklch(94% 0.006 255); }
+  .held p { position: absolute; left: clamp(1.25rem, 6vw, 6rem); bottom: 3rem; margin: 0; color: oklch(70% 0.014 255); }
+  a { color: inherit; text-underline-offset: 0.22em; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+</style>
+</head>
+<body>
+<header class="held">
+  <canvas id="s"></canvas>
+  <h1 class="sr-only">Zweite Seite</h1>
+  <p>Stil „galaxie“: Punkte im Wirbel. <a href="index.html">Zurück</a></p>
+</header>
+<script src="../scripts/pixelweb.js"></script>
+<script>
+  pixelUebergang({ muster: 'diagonal' });
+  pixelSchwarm(document.getElementById('s'), { stil: 'galaxie', szenen: [{ text: 'SEITE 2' }, { form: 'spirale' }, { form: 'ring' }] });
+</script>
+</body>
+</html>

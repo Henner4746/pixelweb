@@ -1,0 +1,5 @@
+{"breite": 1200, "hoehe": 420, "fps": 15, "dauer": 11.6,
+ "optionen": {"stil": "pixel", "halten": 1300, "einflug": 2400, "wechselDauer": 1600, "schleife": false, "radius": 90,
+   "szenen": [{"text": "PIXELWEB", "unter": "Teilchen, die Webseiten bauen"}, {"form": "kugel", "wechsel": "wirbel"}, {"text": "BAUT GANZE\nSEITEN", "wechsel": "explosion"}]},
+ "zeiger": [[2.5, -50, 150], [3.7, 1250, 230]],
+ "aktionen": [{"t": 9.6, "tu": "abgang"}]}

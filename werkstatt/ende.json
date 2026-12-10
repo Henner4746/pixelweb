@@ -1,0 +1,4 @@
+{"breite": 1200, "hoehe": 200, "fps": 15, "dauer": 8.0,
+ "optionen": {"stil": "galaxie", "halten": 1100, "einflug": 2400, "wechselDauer": 1500, "schleife": false, "maus": false,
+   "szenen": [{"form": "spirale"}, {"text": "BAU WAS SCHÖNES", "wechsel": "wirbel"}]},
+ "aktionen": [{"t": 6.1, "tu": "abgang"}]}

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Projektname: was es tut</title>
+<meta name="description" content="Ein Satz, der sagt, was es tut und für wen.">
+<meta property="og:title" content="Projektname">
+<meta property="og:description" content="Ein Satz, der sagt, was es tut und für wen.">
+<meta property="og:image" content="og.png"><!-- 1200×630, z. B. ein Standbild aus pixel.py -->
+<meta name="color-scheme" content="dark light">
+<style>
+  /* Tokens: pro Projekt neu entscheiden (SKILL.md, Schritt 2), nicht diese Werte übernehmen */
+  :root {
+    --grund: oklch(17% 0.01 250);
+    --flaeche: oklch(21% 0.012 250);
+    --tinte: oklch(93% 0.008 250);
+    --leise: oklch(72% 0.012 250);
+    --linie: oklch(32% 0.012 250);
+    --akzent: oklch(93% 0.008 250);
+    --schrift: "Schriftname", system-ui, sans-serif;
+    --mass: 68ch;
+    --raum: clamp(4rem, 10vw, 9rem);
+    --aus: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--grund); color: var(--tinte); font: 400 1.0625rem/1.6 var(--schrift); -webkit-font-smoothing: antialiased; }
+  body { margin: 0; }
+  ::selection { background: var(--tinte); color: var(--grund); }
+  :focus-visible { outline: 2px solid var(--tinte); outline-offset: 3px; }
+  a { color: inherit; text-underline-offset: 0.2em; }
+  h1, h2 { text-wrap: balance; line-height: 1.05; letter-spacing: -0.02em; margin: 0; }
+  p { text-wrap: pretty; max-width: var(--mass); }
+  .zahl { font-variant-numeric: tabular-nums; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  .held { position: relative; min-height: min(92svh, 860px); display: grid; align-content: end; padding: 0 clamp(1.25rem, 5vw, 4rem) 3rem; }
+  .held canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .held .unter { position: relative; color: var(--leise); font-size: 1.125rem; }
+  .knopf { display: inline-flex; min-height: 44px; align-items: center; padding: 0 1.25rem; border-radius: 999px; background: var(--tinte); color: var(--grund); text-decoration: none; font-weight: 600; transition: transform 160ms var(--aus); }
+  .knopf:hover { transform: translateY(-1px); }
+  .knopf:active { transform: translateY(0) scale(0.98); }
+  main > section { padding: var(--raum) clamp(1.25rem, 5vw, 4rem); }
+  @media (prefers-reduced-motion: reduce) { * { transition-duration: 0.01ms !important; } }
+</style>
+</head>
+<body>
+<header class="held">
+  <canvas id="schwarm" aria-hidden="true"></canvas>
+  <h1 class="sr-only">PROJEKT</h1>
+  <p class="unter">Ein Satz, der sagt, was es tut. <a class="knopf" href="#los">Hauptaktion</a></p>
+</header>
+<main>
+  <section id="los">
+    <h2>Was es tut, konkret</h2>
+    <p>Echte Inhalte, echte Zahlen, echter Screenshot. Keine Platzhalter-Kacheln.</p>
+  </section>
+</main>
+<script src="pixelweb.js"></script>
+<script>
+  // Stil pro Projekt bewusst wählen: pixel · staub · galaxie · terminal · halbton · regen · funken · druck
+  pixelSchwarm(document.getElementById('schwarm'), {
+    stil: 'pixel',
+    szenen: [{ text: 'PROJEKT', unter: 'aus Pixeln gebaut' }, { form: 'kugel' }, { text: 'MORPHT', unter: 'und weicht der Maus aus' }],
+  });
+  pixelSeite({ uebergang: true });   // data-pixel-Überschriften/-Bilder, Scramble, Seitenwechsel
+</script>
+</body>
+</html>
