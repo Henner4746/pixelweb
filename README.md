@@ -141,4 +141,4 @@ werkstatt/                Aufnahme-Pläne für die Bilder dieser Seite
   </picture>
 </p>
 
-<p align="center"><sub>Gebaut von Henrik mit Claude</sub></p>
+<p align="center"><sub>Gebaut von Henrik</sub></p>
